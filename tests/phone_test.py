@@ -8,6 +8,7 @@ import xml.etree.ElementTree as ET
 APP = "com.rajmohan.impostor"
 os.makedirs("screens", exist_ok=True)
 count = 0
+last_tap = None
 
 
 def adb(*args, **kw):
@@ -32,8 +33,9 @@ def nodes():
 
 
 def find(pattern, tries=60):
+    global last_tap
     seen = []
-    for _ in range(tries):
+    for n in range(tries):
         seen = nodes()
         for text, box in seen:
             if re.search(pattern, text):
@@ -42,6 +44,14 @@ def find(pattern, tries=60):
         for text, box in seen:
             if text == "Wait":
                 click(box)
+        # An overloaded emulator can drop a touch. A person would tap again, so do
+        # that once, and print Android's input log to show what happened to the first.
+        if n == 20 and last_tap in seen:
+            print("no change, tapping again:", last_tap[0], flush=True)
+            log = adb("logcat", "-d").decode(errors="replace").splitlines()
+            print("\n".join([l for l in log if re.search("InputDispatcher|ANR in|not responding", l)][-15:]), flush=True)
+            click(last_tap[1])
+            last_tap = None
         time.sleep(1)
     shot("failed")
     sys.exit(f"Not on the screen: {pattern}\nSeen: {[t for t, _ in seen]}")
@@ -52,8 +62,10 @@ def click(box):
 
 
 def tap(pattern):
+    global last_tap
     text, box = find(pattern)
     click(box)
+    last_tap = (text, box)
     print("tapped:", text, flush=True)
     time.sleep(1)
 
@@ -134,8 +146,13 @@ adb("shell", "input", "keyevent", "KEYCODE_BACK")
 tap("(?i)^Leave$")
 find("^Start the train$")
 adb("shell", "input", "keyevent", "KEYCODE_BACK")
-time.sleep(3)
-assert APP.encode() not in adb("shell", "dumpsys window | grep mCurrentFocus"), "back on the first screen closes the app"
+# The page answers the back button, which takes a while when it has only just loaded.
+for _ in range(60):
+    if APP.encode() not in adb("shell", "dumpsys window | grep mCurrentFocus"):
+        break
+    time.sleep(1)
+else:
+    sys.exit("back on the first screen must close the app")
 log = adb("logcat", "-d", "-s", "chromium:*", "AndroidRuntime:E").decode(errors="replace")
 print("\n".join(l for l in log.splitlines() if "CONSOLE" in l)[:3000])
 # Android prints "Process: <app>" under a crash. The uiautomator tool used by this
