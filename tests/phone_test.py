@@ -121,5 +121,7 @@ adb("shell", "input", "keyevent", "KEYCODE_BACK")
 time.sleep(2)
 assert APP.encode() not in adb("shell", "dumpsys window | grep mCurrentFocus"), "back on the first screen closes the app"
 log = adb("logcat", "-d", "-s", "chromium:E", "AndroidRuntime:E").decode(errors="replace")
-assert "FATAL EXCEPTION" not in log and "Uncaught" not in log, log
+# Android prints "Process: <app>" under a crash. The uiautomator tool used by this
+# test can crash by itself on exit, which is not a fault of the game.
+assert f"Process: {APP}" not in log and "Uncaught" not in log, log
 print("Round played without problems")

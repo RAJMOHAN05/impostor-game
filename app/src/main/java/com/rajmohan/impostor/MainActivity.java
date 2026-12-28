@@ -6,8 +6,10 @@ import android.os.Build;
 import android.os.Bundle;
 import android.view.WindowInsets;
 import android.view.WindowManager;
+import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 
 /** Shows the game, which lives in the assets folder, on the full screen. */
@@ -27,6 +29,16 @@ public class MainActivity extends Activity {
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true); // names, scores and used words stay on the phone
         s.setTextZoom(100);
+
+        web.setWebViewClient(new WebViewClient() {
+            // Android may stop the page to free memory. Reload it instead of crashing;
+            // the round is saved, so play goes on from the same screen.
+            @Override
+            public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
+                if (!isFinishing()) recreate();
+                return true;
+            }
+        });
 
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(night);
@@ -60,6 +72,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        ((FrameLayout) web.getParent()).removeView(web);
         web.destroy();
         super.onDestroy();
     }
