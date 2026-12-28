@@ -1,6 +1,7 @@
 package com.rajmohan.impostor;
 
 import android.app.Activity;
+import android.app.AlertDialog;
 import android.graphics.Insets;
 import android.os.Build;
 import android.os.Bundle;
@@ -27,12 +28,12 @@ public class MainActivity extends Activity {
         web.setOverScrollMode(WebView.OVER_SCROLL_NEVER);
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
-        s.setDomStorageEnabled(true); // names, scores and used words stay on the phone
+        s.setDomStorageEnabled(true); // names, categories and played words stay on the phone
         s.setTextZoom(100);
 
         web.setWebViewClient(new WebViewClient() {
-            // Android may stop the page to free memory. Reload it instead of crashing;
-            // the round is saved, so play goes on from the same screen.
+            // Android may stop the page to free memory. Load it again instead of
+            // crashing. Names and played words are saved; the game in progress starts over.
             @Override
             public boolean onRenderProcessGone(WebView view, RenderProcessGoneDetail detail) {
                 if (!isFinishing()) recreate();
@@ -62,25 +63,38 @@ public class MainActivity extends Activity {
     protected void onPause() {
         super.onPause();
         web.onPause();
+        web.pauseTimers(); // no train sounds while the app is in the background
     }
 
     @Override
     protected void onResume() {
         super.onResume();
         web.onResume();
+        web.resumeTimers();
     }
 
     @Override
     protected void onDestroy() {
         ((FrameLayout) web.getParent()).removeView(web);
+        web.resumeTimers(); // shared by the whole app, so never leave them stopped
         web.destroy();
         super.onDestroy();
     }
 
     @Override
     public void onBackPressed() {
-        web.evaluateJavascript("window.onPhoneBack ? onPhoneBack() : false", handled -> {
-            if (!"true".equals(handled)) finish();
+        web.evaluateJavascript("window.onPhoneBack ? onPhoneBack() : 'close'", answer -> {
+            if ("\"close\"".equals(answer)) finish();
+            else if ("\"ask\"".equals(answer)) askToLeave();
         });
+    }
+
+    private void askToLeave() {
+        new AlertDialog.Builder(this)
+                .setTitle("Leave this game?")
+                .setMessage("The points of this game will be lost.")
+                .setPositiveButton("Leave", (dialog, button) -> web.reload())
+                .setNegativeButton("Keep playing", null)
+                .show();
     }
 }

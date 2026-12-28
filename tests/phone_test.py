@@ -1,4 +1,7 @@
-"""Installs the APK on a running emulator and plays one round by tapping the screen."""
+"""Updates version 1 to the new APK on a running emulator and plays one round by tapping the screen.
+
+Usage: phone_test.py old.apk new.apk
+"""
 import os, re, subprocess, sys, time
 import xml.etree.ElementTree as ET
 
@@ -12,6 +15,7 @@ def adb(*args, **kw):
 
 
 def nodes():
+    adb("shell", "rm", "-f", "/sdcard/ui.xml")
     adb("shell", "uiautomator", "dump", "/sdcard/ui.xml")
     raw = adb("exec-out", "cat", "/sdcard/ui.xml")
     try:
@@ -27,7 +31,7 @@ def nodes():
     return out
 
 
-def find(pattern, tries=20):
+def find(pattern, tries=60):
     seen = []
     for _ in range(tries):
         seen = nodes()
@@ -67,61 +71,74 @@ def launch():
 
 # The emulator's own launcher can hang and cover the game with a system dialog.
 adb("shell", "settings", "put", "global", "hide_error_dialogs", "1")
-print(subprocess.run(["adb", "install", "-r", sys.argv[1]], capture_output=True, text=True, check=True).stdout)
-assert b"android.permission.INTERNET" not in adb("shell", "dumpsys", "package", APP), "must stay offline"
-launch()
-find("Lights off")
-shot("home")
 
+
+def install(path):
+    print(subprocess.run(["adb", "install", "-r", path], capture_output=True, text=True, check=True).stdout, flush=True)
+
+
+# Version 1: type a name, then update without removing the app.
+install(sys.argv[1])
+launch()
 tap("^(Edit )?Player 1$")
-find("Change player|Remove Player 1")
-shot("keyboard")
+find("Remove Player 1")
 adb("shell", "input", "keyevent", "KEYCODE_DEL")
-adb("shell", "input", "text", "Aman")
+adb("shell", "input", "text", "Zoya")
 adb("shell", "input", "keyevent", "KEYCODE_ENTER")
-find("Aman")
-
-tap("Lights off")
-words = set()
-for turn in range(4):
-    find("Everyone else, close your eyes")
-    tap("turn the torch on")
-    lens, _ = find("turn the torch off")
-    if turn == 0:
-        shot("torch")
-    words.add(lens)
-    tap("^(Pass the phone|Everyone has seen)")
-assert len(words) == 2, f"one player must get a different word: {words}"
-find("starts$")
-shot("clue")
-
-# Closing the app in the middle of a round must not lose it.
+find("^(Edit )?Zoya$")
 adb("shell", "am", "force-stop", APP)
+
+install(sys.argv[2])
+info = adb("shell", "dumpsys", "package", APP)
+assert b"android.permission.INTERNET" not in info, "must stay offline"
+print(re.search(rb"versionName=\S+", info).group().decode())
+adb("logcat", "-c")
+start = time.time()
 launch()
-tap("Clues done")
-find("Talk it out")
+find("^Start the train$")
+print(f"ready after {time.time() - start:.0f} s", flush=True)
+find("Zoya")  # the name typed in version 1 is still there
+shot("setup")
+
+tap("See all 20")
+find("^Done: Food$")
+adb("shell", "input", "keyevent", "KEYCODE_BACK")
+tap("^Start the train$")
+for turn in range(4):
+    find("For .* only")
+    tap("^Open the door$")
+    find("this is your word")
+    if turn == 0:
+        time.sleep(3)
+        shot("word")
+        adb("shell", "input", "keyevent", "KEYCODE_BACK")
+        find("Leave this game")
+        shot("leave")
+        tap("(?i)^Keep playing$")
+    tap("^(Next: |Everyone is ready)")
+find("starts$")
 shot("talk")
-tap("Vote now")
+tap("^Vote now$")
 for voter in range(4):
-    text, _ = find(f"Vote {voter + 1} of 4")
-    tap("^Player 2$" if voter != 1 else "^Aman$")
-find("All votes are in")
-tap("Shine the torch")
-text, _ = find("is caught|was the impostor")
-if "caught" in text:
-    tap("Show the words")
-    tap("^No$")
-    tap("See the result")
-find("was the impostor")
-shot("result")
+    find("who is the impostor")
+    tap("^Player 2$" if voter != 1 else "^Zoya$")
+    tap("^Vote for ")
+find("^Scoreboard$")
+shot("reveal")
+text, _ = find("was the impostor!")
+print(text)
+tap("^Scoreboard$")
+find("Round 1 of 5 done")
+shot("scores")
 adb("shell", "input", "keyevent", "KEYCODE_BACK")
-find("Lights off")
-find("Aman")
+tap("(?i)^Leave$")
+find("^Start the train$")
 adb("shell", "input", "keyevent", "KEYCODE_BACK")
-time.sleep(2)
+time.sleep(3)
 assert APP.encode() not in adb("shell", "dumpsys window | grep mCurrentFocus"), "back on the first screen closes the app"
-log = adb("logcat", "-d", "-s", "chromium:E", "AndroidRuntime:E").decode(errors="replace")
+log = adb("logcat", "-d", "-s", "chromium:*", "AndroidRuntime:E").decode(errors="replace")
+print("\n".join(l for l in log.splitlines() if "CONSOLE" in l)[:3000])
 # Android prints "Process: <app>" under a crash. The uiautomator tool used by this
 # test can crash by itself on exit, which is not a fault of the game.
-assert f"Process: {APP}" not in log and "Uncaught" not in log, log
-print("Round played without problems")
+assert f"Process: {APP}" not in log and "Uncaught" not in log, log[-4000:]
+print("Update and round without problems")

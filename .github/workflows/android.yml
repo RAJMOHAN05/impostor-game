@@ -26,6 +26,7 @@ jobs:
   phone:
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
@@ -34,10 +35,22 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { name: apk-unsigned }
-      - name: Sign with a throwaway key
+      # The signed app in download/ is tested when it is this version. Before it
+      # exists, the fresh build is tested with a throwaway key instead.
+      - name: Choose the APKs
         run: |
-          keytool -genkeypair -keystore t.jks -storepass testtest -alias t -keyalg RSA -validity 2 -dname CN=test
-          "$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)/apksigner" sign --ks t.jks --ks-pass pass:testtest --out test.apk app-release-unsigned.apk
+          tools="$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)"
+          curl -fsSL -o old.apk https://github.com/RAJMOHAN05/impostor-game/raw/a520e3b82a5f0b97e1c942cadfb4d4aba07a4df5/download/Impostor.apk
+          want="$(sed -n 's/.*versionName "\(.*\)".*/\1/p' app/build.gradle)"
+          have="$("$tools/aapt2" dump badging download/Impostor.apk | sed -n "s/.*versionName='\([^']*\)'.*/\1/p")"
+          if [ "$want" = "$have" ]; then
+            echo "Testing the signed APK"; cp download/Impostor.apk new.apk
+          else
+            echo "Testing the fresh build"
+            keytool -genkeypair -keystore t.jks -storepass testtest -alias t -keyalg RSA -validity 2 -dname CN=test
+            "$tools/apksigner" sign --ks t.jks --ks-pass pass:testtest --out new.apk app-release-unsigned.apk
+            "$tools/apksigner" sign --ks t.jks --ks-pass pass:testtest old.apk
+          fi
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -48,13 +61,18 @@ jobs:
           arch: x86_64
           target: google_apis
           profile: pixel_5
-          script: python3 tests/phone_test.py test.apk
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          ram-size: 4096M
+          cores: 4
+          script: python3 tests/phone_test.py old.apk new.apk
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "screens-${{ matrix.api }}", path: screens }
-  # Prepares a private draft release with the tested, unsigned APK. The owner signs
-  # it with the private key and commits it as download/Impostor.apk.
-  draft:
+  # First push of a new version: a private draft release holds the tested, unsigned
+  # APK. The owner signs it with the private key and commits it as
+  # download/Impostor.apk. That push tests the signed APK and publishes it, so
+  # releases/latest/download/Impostor.apk always gives the newest version.
+  release:
     if: github.event_name == 'push'
     needs: phone
     runs-on: ubuntu-latest
@@ -67,11 +85,18 @@ jobs:
       - uses: actions/download-artifact@v4
         with: { path: out }
       - run: |
-          tag="v$(sed -n 's/.*versionName "\(.*\)".*/\1/p' app/build.gradle)"
+          version="$(sed -n 's/.*versionName "\(.*\)".*/\1/p' app/build.gradle)"; tag="v$version"
           if [ "$(gh release view "$tag" --json isDraft --jq .isDraft 2>/dev/null)" = false ]; then
             echo "$tag is already published. Raise versionName and versionCode for a new release."; exit 0
           fi
-          (cd out && zip -qr screens.zip screens-*)
+          tools="$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)"
+          have="$("$tools/aapt2" dump badging download/Impostor.apk | sed -n "s/.*versionName='\([^']*\)'.*/\1/p")"
           gh release delete "$tag" --yes 2>/dev/null || true
-          gh release create "$tag" --draft --target "$GITHUB_SHA" --title "Impostor $tag" --notes "Offline impostor party game for Android 8 or newer." \
-            out/apk-unsigned/app-release-unsigned.apk out/screens.zip
+          if [ "$have" = "$version" ]; then
+            gh release create "$tag" --latest --target "$GITHUB_SHA" --title "Impostor $version" \
+              --notes "Offline impostor party game for Android 8 or newer. Open Impostor.apk on your phone and allow the install." download/Impostor.apk
+          else
+            (cd out && zip -qr screens.zip screens-*)
+            gh release create "$tag" --draft --target "$GITHUB_SHA" --title "Impostor $version" --notes "Not signed yet." \
+              out/apk-unsigned/app-release-unsigned.apk out/screens.zip
+          fi
