@@ -65,6 +65,8 @@ def launch():
     adb("shell", "am", "start", "-W", "-n", f"{APP}/.MainActivity")
 
 
+# The emulator's own launcher can hang and cover the game with a system dialog.
+adb("shell", "settings", "put", "global", "hide_error_dialogs", "1")
 print(subprocess.run(["adb", "install", "-r", sys.argv[1]], capture_output=True, text=True, check=True).stdout)
 assert b"android.permission.INTERNET" not in adb("shell", "dumpsys", "package", APP), "must stay offline"
 launch()
@@ -84,13 +86,12 @@ words = set()
 for turn in range(4):
     find("Everyone else, close your eyes")
     tap("turn the torch on")
-    found = [t for t, _ in nodes()]
-    lens = next((t for t in found if "turn the torch off" in t), None)
-    assert lens, found
+    lens, _ = find("turn the torch off")
     if turn == 0:
         shot("torch")
     words.add(lens)
     tap("^(Pass the phone|Everyone has seen)")
+assert len(words) == 2, f"one player must get a different word: {words}"
 find("starts$")
 shot("clue")
 

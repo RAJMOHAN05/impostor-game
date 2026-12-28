@@ -52,3 +52,26 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "screens-${{ matrix.api }}", path: screens }
+  # Prepares a draft release with the tested, unsigned APK. The owner signs it
+  # with the private key, adds it as Impostor.apk and publishes the draft.
+  draft:
+    if: github.event_name == 'push'
+    needs: phone
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { path: out }
+      - run: |
+          tag="v$(sed -n 's/.*versionName "\(.*\)".*/\1/p' app/build.gradle)"
+          if [ "$(gh release view "$tag" --json isDraft --jq .isDraft 2>/dev/null)" = false ]; then
+            echo "$tag is already published. Raise versionName and versionCode for a new release."; exit 0
+          fi
+          (cd out && zip -qr screens.zip screens-*)
+          gh release delete "$tag" --yes 2>/dev/null || true
+          gh release create "$tag" --draft --target "$GITHUB_SHA" --title "Impostor $tag" --notes "Offline impostor party game for Android 8 or newer." \
+            out/apk-unsigned/app-release-unsigned.apk out/screens.zip
