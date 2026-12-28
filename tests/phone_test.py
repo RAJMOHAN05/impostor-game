@@ -140,5 +140,6 @@ log = adb("logcat", "-d", "-s", "chromium:*", "AndroidRuntime:E").decode(errors=
 print("\n".join(l for l in log.splitlines() if "CONSOLE" in l)[:3000])
 # Android prints "Process: <app>" under a crash. The uiautomator tool used by this
 # test can crash by itself on exit, which is not a fault of the game.
-assert f"Process: {APP}" not in log and "Uncaught" not in log, log[-4000:]
+page_errors = [l for l in log.splitlines() if "CONSOLE" in l and "Uncaught" in l]
+assert f"Process: {APP}" not in log and not page_errors, log
 print("Update and round without problems")
