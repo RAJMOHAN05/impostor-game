@@ -1,0 +1,70 @@
+name: Android
+on:
+  push:
+    branches: [main, "claude/**"]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+      - run: node --test tests/*.test.js
+      - run: ./gradlew assembleRelease lintRelease
+      - uses: actions/upload-artifact@v4
+        with:
+          name: apk-unsigned
+          path: app/build/outputs/apk/release/app-release-unsigned.apk
+  phone:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        api: [29, 35]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: apk-unsigned }
+      # The signed app in download/ is tested when it is this version. Before it
+      # exists, the fresh build is tested with a throwaway key instead.
+      - name: Choose the APKs
+        run: |
+          tools="$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)"
+          curl -fsSL --retry 6 --retry-all-errors -o old.apk https://github.com/RAJMOHAN05/impostor-game/raw/a520e3b82a5f0b97e1c942cadfb4d4aba07a4df5/download/Impostor.apk
+          want="$(sed -n 's/.*versionName "\(.*\)".*/\1/p' app/build.gradle)"
+          have="$("$tools/aapt2" dump badging download/Impostor.apk | sed -n "s/.*versionName='\([^']*\)'.*/\1/p")"
+          if [ "$want" = "$have" ]; then
+            echo "Testing the signed APK"; cp download/Impostor.apk new.apk
+          else
+            echo "Testing the fresh build"
+            keytool -genkeypair -keystore t.jks -storepass testtest -alias t -keyalg RSA -validity 2 -dname CN=test
+            "$tools/apksigner" sign --ks t.jks --ks-pass pass:testtest --out new.apk app-release-unsigned.apk
+            "$tools/apksigner" sign --ks t.jks --ks-pass pass:testtest old.apk
+          fi
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: ${{ matrix.api }}
+          arch: x86_64
+          target: google_apis
+          profile: pixel_5
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          ram-size: 4096M
+          cores: 4
+          script: python3 tests/phone_test.py old.apk new.apk
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "screens-${{ matrix.api }}", path: screens }
