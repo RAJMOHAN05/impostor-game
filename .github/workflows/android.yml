@@ -40,7 +40,7 @@ jobs:
       - name: Choose the APKs
         run: |
           tools="$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)"
-          curl -fsSL -o old.apk https://github.com/RAJMOHAN05/impostor-game/raw/a520e3b82a5f0b97e1c942cadfb4d4aba07a4df5/download/Impostor.apk
+          curl -fsSL --retry 6 --retry-all-errors -o old.apk https://github.com/RAJMOHAN05/impostor-game/raw/a520e3b82a5f0b97e1c942cadfb4d4aba07a4df5/download/Impostor.apk
           want="$(sed -n 's/.*versionName "\(.*\)".*/\1/p' app/build.gradle)"
           have="$("$tools/aapt2" dump badging download/Impostor.apk | sed -n "s/.*versionName='\([^']*\)'.*/\1/p")"
           if [ "$want" = "$have" ]; then
