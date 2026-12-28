@@ -52,8 +52,8 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "screens-${{ matrix.api }}", path: screens }
-  # Prepares a draft release with the tested, unsigned APK. The owner signs it
-  # with the private key, adds it as Impostor.apk and publishes the draft.
+  # Prepares a private draft release with the tested, unsigned APK. The owner signs
+  # it with the private key and commits it as download/Impostor.apk.
   draft:
     if: github.event_name == 'push'
     needs: phone
