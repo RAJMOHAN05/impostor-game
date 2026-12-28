@@ -1,0 +1,82 @@
+@font-face { font-family: "Lilita One"; src: url(fonts/lilita.woff2) format("woff2"); }
+@font-face { font-family: "Nunito"; src: url(fonts/nunito.woff2) format("woff2"); font-weight: 200 1000; }
+:root {
+  --night: #031F1A; --deep: #07352D; --emerald: #0F4C41; --edge: #4B8F80; --mist: #B6D6CC;
+  --gold: #B5935A; --champagne: #E8D0A0; --light: #FBEFD3; --eye: #F8F6EB; --rust: #A3371F; --coral: #FFA58C;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; margin: 0; background: var(--night); overflow: hidden; }
+body { font-family: "Nunito", sans-serif; color: #fff; user-select: none; -webkit-user-select: none; }
+button { font-family: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--light); outline-offset: 2px; }
+button:active { transform: scale(.98); }
+h1, h2, p { margin: 0; }
+h1, .display { font-family: "Lilita One", sans-serif; font-weight: 400; }
+#app { height: 100%; }
+.screen { height: 100%; display: flex; flex-direction: column; background: radial-gradient(120% 70% at 50% 30%, var(--emerald), var(--deep) 45%, var(--night)); }
+.screen.dark { background: radial-gradient(90% 60% at 50% 40%, var(--deep), var(--night)); }
+.body { flex: 1; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 28px 24px 16px; width: 100%; max-width: 480px; margin: 0 auto; position: relative; }
+.body.center { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.body.center::before, .body.center::after { content: ""; margin: auto; }
+.foot { flex: none; padding: 10px 24px 22px; width: 100%; max-width: 480px; margin: 0 auto; display: flex; flex-direction: column; gap: 6px; position: relative; }
+h1 { font-size: 40px; line-height: 1.08; color: var(--light); overflow-wrap: anywhere; }
+h2, .sub { font-size: 18px; line-height: 1.35; font-weight: 700; color: var(--mist); }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.main { min-height: 58px; width: 100%; border: 0; padding: 6px 18px; font-family: "Lilita One", sans-serif; font-size: 24px; line-height: 1.1; background: linear-gradient(180deg, var(--light), var(--champagne) 55%); color: var(--night); border-radius: 29px; box-shadow: 0 3px 0 var(--gold); overflow-wrap: anywhere; }
+.main:disabled { background: var(--emerald); color: var(--mist); box-shadow: none; cursor: default; transform: none; }
+.quiet { min-height: 48px; padding: 0 12px; border: 0; background: transparent; font-size: 18px; font-weight: 800; color: var(--champagne); }
+.link { min-height: 48px; padding: 0; border: 0; background: transparent; font-size: 17px; font-weight: 800; color: var(--champagne); text-decoration: underline; text-underline-offset: 4px; }
+.icon { flex: none; width: 48px; height: 48px; display: grid; place-items: center; border: 1.5px solid var(--gold); border-radius: 50%; background: var(--night); color: var(--champagne); padding: 0; }
+.team { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 4px; }
+.card { height: 118px; padding: 0 6px; background: var(--night); border: 1.5px solid var(--gold); border-radius: 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; font-size: 19px; font-weight: 800; }
+.card span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.25; }
+.card.add { background: transparent; border: 1.5px dashed var(--champagne); color: var(--champagne); font-size: 18px; line-height: 1.25; }
+.team.many .card { height: 88px; gap: 4px; border-radius: 22px; font-size: 17px; }
+.team.four { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 9px; }
+.team.four .card { height: 78px; font-size: 15px; padding: 0 4px; border-radius: 20px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { min-height: 46px; padding: 0 17px; background: var(--emerald); border: 1.5px solid var(--edge); border-radius: 23px; font-size: 18px; font-weight: 800; }
+.chip[aria-pressed=true] { background: var(--champagne); border-color: var(--champagne); color: var(--night); }
+.chip.dash { background: transparent; border: 1.5px dashed var(--champagne); color: var(--champagne); }
+.chip.dash[aria-pressed=true] { background: var(--champagne); border-style: solid; color: var(--night); }
+.grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px 10px; }
+.grid2 .chip { padding: 0 8px; }
+.wide { width: 100%; }
+.stage { position: relative; flex: 1; min-height: 0; width: 100%; }
+.stage > div { position: absolute; left: 50%; top: 50%; width: 390px; height: 600px; margin: -300px 0 0 -195px; }
+.stage svg.torch { position: absolute; left: 0; top: 0; overflow: visible; }
+.lens { position: absolute; left: 31px; top: 58px; width: 328px; height: 328px; border: 0; border-radius: 50%; background: transparent; color: var(--night); padding: 0; }
+.lens:active { transform: none; }
+.lens span { display: block; }
+.lens .in { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
+.word { font-family: "Lilita One", sans-serif; line-height: 1.05; color: var(--deep); max-width: 288px; }
+.glow { animation: glow .22s ease-out; }
+@keyframes glow { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .glow { animation: none; } }
+.panel { background: var(--night); border: 1.5px solid var(--gold); border-radius: 24px; padding: 14px 16px; }
+.words { display: flex; padding: 14px 6px; text-align: center; width: 100%; }
+.words > div { flex: 1; min-width: 0; padding: 0 8px; }
+.words > div + div { border-left: 1.5px solid var(--gold); }
+.words small { display: block; font-size: 17px; line-height: 1.3; font-weight: 700; color: var(--mist); overflow-wrap: anywhere; }
+.words b { display: block; font-family: "Lilita One", sans-serif; font-weight: 400; line-height: 1.15; margin-top: 2px; overflow-wrap: break-word; }
+.fall { position: absolute; left: 50%; top: 0; margin-left: -195px; pointer-events: none; }
+.lit { position: relative; height: 332px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; color: var(--night); text-align: center; }
+.lit h1 { color: var(--night); max-width: 270px; }
+.lit p { font-family: "Lilita One", sans-serif; font-size: 26px; line-height: 1.15; margin: 2px 0 10px; }
+.five { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px 6px; text-align: center; font-size: 16px; line-height: 1.3; font-weight: 800; }
+.five div { display: flex; flex-direction: column; align-items: center; gap: 3px; min-width: 0; }
+.five span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.list { list-style: none; margin: 0; padding: 0; }
+.list li { min-height: 56px; display: flex; align-items: center; gap: 12px; font-size: 19px; font-weight: 800; border-bottom: 1px solid var(--emerald); padding: 6px 0; }
+.list li > span:first-of-type { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.steps { margin: 18px 0 0; padding: 0 0 0 28px; font-size: 18px; line-height: 1.45; font-weight: 600; }
+.steps li { margin-bottom: 14px; padding-left: 6px; }
+.steps li::marker { font-family: "Lilita One", sans-serif; color: var(--champagne); }
+.seg { display: flex; gap: 8px; margin: 10px 0 26px; }
+.seg .chip { flex: 1; padding: 0 4px; }
+input { width: 100%; height: 56px; padding: 0 18px; border: 1.5px solid var(--gold); border-radius: 28px; background: var(--night); color: #fff; font: 800 20px "Nunito", sans-serif; user-select: text; -webkit-user-select: text; }
+input::placeholder { color: var(--mist); opacity: 1; font-weight: 600; }
+.shade { position: fixed; top: 0; right: 0; bottom: 0; left: 0; background: rgba(3, 31, 26, .82); display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 5; }
+.box { width: 100%; max-width: 400px; max-height: 100%; overflow: auto; background: var(--deep); border: 1.5px solid var(--gold); border-radius: 28px; padding: 24px 20px 14px; display: flex; flex-direction: column; gap: 12px; }
+.box h1 { font-size: 30px; }
+.err { min-height: 24px; font-size: 16px; font-weight: 700; color: var(--coral); }
