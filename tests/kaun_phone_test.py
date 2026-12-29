@@ -59,7 +59,7 @@ adb("logcat", "-c")
 # The emulator's own launcher can be slow and cover the game with a message. Crashes of the game are read from the log below.
 adb("shell", "settings", "put", "global", "hide_error_dialogs", "1")
 adb("shell", "am", "start", "-W", "-n", f"{APP}/.MainActivity")
-find("game mode")
+find("^players$")
 shot("1-home")
 click(find("^start game$"))
 
@@ -99,7 +99,7 @@ click(find("^yes$"))
 find(re.escape(next(iter(words))))
 shot("5-answer")
 click(find("^new game$"))
-find("game mode")
+find("^players$")
 adb("shell", "input", "keyevent", "4")
 time.sleep(2)
 crash = [l for l in adb("logcat", "-d").decode(errors="replace").splitlines() if "FATAL EXCEPTION" in l or ("chromium" in l and "Uncaught" in l)]

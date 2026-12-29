@@ -38,23 +38,5 @@ const Rules = {
     mem.games++;
     return { names: [...names], word: w, imps, hints, first, everyone: !!everyone };
   },
-
-  // A round as text for a group chat. It is scrambled so nobody reads the word by accident.
-  mix(bytes, seed) { let s = seed + 7; return bytes.map(b => { s = (s * 137 + 59) % 65521; return b ^ (s & 255); }); },
-  encode(round, seed = Math.floor(Math.random() * 256)) {
-    const data = [...new TextEncoder().encode(JSON.stringify([round.names, round.word, round.imps, round.hints, round.first, +round.everyone, round.minutes || 0]))];
-    const sum = data.reduce((a, b) => (a * 31 + b) % 251, 7);
-    return "KI1." + btoa(String.fromCharCode(seed, ...this.mix([sum, ...data], seed))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
-  },
-  decode(text) {
-    try {
-      const m = /KI1\.([\w-]+)/.exec(text);
-      const [seed, ...rest] = [...atob(m[1].replace(/-/g, "+").replace(/_/g, "/"))].map(c => c.charCodeAt(0));
-      const [sum, ...data] = this.mix(rest, seed);
-      if (sum !== data.reduce((a, b) => (a * 31 + b) % 251, 7)) return null;
-      const [names, word, imps, hints, first, everyone, minutes] = JSON.parse(new TextDecoder().decode(new Uint8Array(data)));
-      return { names, word, imps, hints, first, everyone: !!everyone, minutes };
-    } catch { return null; }
-  },
 };
 if (typeof module !== "undefined") module.exports = Rules;

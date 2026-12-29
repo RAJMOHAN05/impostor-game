@@ -1,9 +1,5 @@
 // Words on the screens. [English, Hindi]
 const TEXT = {
-  mode: ["Game mode", "गेम मोड"], classic: ["Classic", "क्लासिक"], online: ["Online", "ऑनलाइन"],
-  aboutClassic: ["Gather in the same room and pass the device between players.", "सब एक कमरे में बैठें और फ़ोन एक-दूसरे को दें।"],
-  aboutOnline: ["Play in your group chat (WhatsApp, iMessage, etc.)", "अपने ग्रुप चैट में खेलें (WhatsApp वगैरह)"],
-  enterCode: ["Enter game code", "गेम कोड डालें"],
   players: ["Players", "खिलाड़ी"], player: ["Player", "खिलाड़ी"], categories: ["Categories", "कैटेगरी"], allCats: ["All Categories", "सभी कैटेगरी"],
   imposters: ["Imposters", "इम्पोस्टर"], nImp: [n => n + (n > 1 ? " Imposters" : " Imposter"), n => n + " इम्पोस्टर"],
   time: ["Time limit", "समय सीमा"], off: ["Disabled", "बंद"], mins: [n => n + (n > 1 ? " minutes" : " minute"), n => n + " मिनट"],
@@ -28,14 +24,10 @@ const TEXT = {
     ["📱|फ़ोन सबको बारी-बारी दें। हर खिलाड़ी कार्ड दबाकर अपना शब्द देखे।", "🥷|इम्पोस्टर को शब्द नहीं मिलता, सिर्फ़ छोटा हिंट मिलता है।", "💬|बारी-बारी शब्द के बारे में एक क्लू दें। बहुत आसान मत देना!", "👉|बात करो, फिर जिस पर शक हो उसकी तरफ़ इशारा करो।", "🎉|बटन दबाकर देखो कि इम्पोस्टर कौन था।"]],
   gotIt: ["Got it", "समझ गया"], settings: ["Settings", "सेटिंग्स"], language: ["Language", "भाषा"], close: ["Close", "बंद करें"],
   offline: ["Words and names stay on this phone. No ads.", "शब्द और नाम इसी फ़ोन में रहते हैं। कोई विज्ञापन नहीं।"],
-  premium: ["Unlock all categories", "सभी कैटेगरी खोलें"], premiumSub: ["18 more categories with thousands of easy words.", "18 और कैटेगरी, हज़ारों आसान शब्द।"], unlock: ["Unlock for free", "फ्री में खोलें"], unlocked: ["All categories are open!", "सभी कैटेगरी खुली हैं!"],
   giftT: ["Your gift is here!", "आपका गिफ्ट आ गया!"], giftB: ["Troll Mode is now open. Once in a while, every player becomes the imposter and gets a different hint.", "ट्रोल मोड खुल गया। कभी-कभी हर खिलाड़ी इम्पोस्टर बनेगा और सबको अलग हिंट मिलेगा।"], turnOn: ["Turn on", "चालू करें"],
   noStore: ["Reviews will open when the app is on the Play Store.", "ऐप Play Store पर आने के बाद रिव्यू खुलेगा।"],
   shareMsg: ["Let's play Kaun Imposter? One of us gets no word. Can you find the imposter?", "चलो Kaun Imposter? खेलते हैं। हम में से एक को शब्द नहीं मिलेगा। इम्पोस्टर को पकड़ सकते हो?"],
   min3: ["You need at least 3 players.", "कम से कम 3 खिलाड़ी चाहिए।"], max20: ["You can add up to 20 players.", "20 से ज़्यादा खिलाड़ी नहीं हो सकते।"], sameName: ["Two players have the same name.", "दो खिलाड़ियों का नाम एक जैसा है।"], min1: ["Choose at least one category.", "कम से कम एक कैटेगरी चुनें।"],
-  room: ["Send this code to your group", "यह कोड अपने ग्रुप में भेजें"], roomSub: ["Everyone opens the app, presses Online and enters the code. Then each player picks their own name.", "सब ऐप खोलें, ऑनलाइन दबाएँ और कोड डालें। फिर हर खिलाड़ी अपना नाम चुने।"],
-  send: ["Send to group", "ग्रुप में भेजें"], who: ["Who are you?", "आप कौन हैं?"], codeSub: ["Copy the whole message from your group and paste it here.", "ग्रुप का पूरा मैसेज कॉपी करके यहाँ पेस्ट करें।"], badCode: ["This code is not correct.", "यह कोड सही नहीं है।"],
-  codeMsg: [c => `Kaun Imposter? game code. Open the app, press Online, enter this message and pick your name.\n\n${c}`, c => `Kaun Imposter? का गेम कोड। ऐप खोलो, ऑनलाइन दबाओ, यह मैसेज डालो और अपना नाम चुनो।\n\n${c}`],
 };
 const CATS = [
   ["everyday", "🏠", "Everyday Objects", "रोज़ की चीज़ें"], ["people", "👩‍🎤", "Famous People", "मशहूर लोग"], ["food", "🍕", "Foods & Drinks", "खाना-पीना"],
@@ -46,5 +38,4 @@ const CATS = [
   ["science", "🔬", "Science & Technology", "विज्ञान और तकनीक"], ["sports", "⚽", "Sports", "खेल"], ["heroes", "🦸", "Superheroes", "सुपरहीरो"],
   ["transport", "🚗", "Transportation", "गाड़ियाँ और सफ़र"], ["games", "🎮", "Video Games", "वीडियो गेम"], ["weather", "🌦️", "Weather & Nature", "मौसम और प्रकृति"],
 ];
-const FREE = ["everyday", "people", "food"];
-if (typeof module !== "undefined") module.exports = { TEXT, CATS, FREE };
+if (typeof module !== "undefined") module.exports = { TEXT, CATS };

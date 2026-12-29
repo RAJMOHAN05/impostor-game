@@ -1,6 +1,7 @@
 const test = require("node:test"), assert = require("node:assert");
 const A = "../kaun/src/main/assets/";
-const WORDS = require(A + "words.js"), Rules = require(A + "rules.js"), { TEXT, CATS, FREE } = require(A + "text.js");
+const WORDS = require(A + "words.js"), Rules = require(A + "rules.js"), { TEXT, CATS } = require(A + "text.js");
+const FREE = ["everyday", "people", "food"];
 const names = n => Array.from({ length: n }, (_, i) => "P" + i);
 const mem = () => ({ games: 0, streak: {}, used: [] });
 const opt = (n, o = {}) => ({ names: names(n), count: 1, cats: FREE, hint: true, troll: false, ...o });
@@ -48,13 +49,4 @@ test("troll mode: never in the first four games, later about 10%", () => {
     if (r.everyone) { assert.ok(g >= 4); all++; assert.equal(new Set(r.hints).size, 5); }
   }
   assert.ok(all > 300 && all < 500, String(all));
-});
-test("a game code survives a chat message and hides the word", () => {
-  const r = { ...Rules.round(opt(3, { names: ["राज", "O'Neil", "P3"] }), WORDS, mem()), minutes: 3 };
-  for (let s = 0; s < 256; s++) {
-    const code = Rules.encode(r, s);
-    assert.ok(!code.includes(r.word));
-    assert.deepEqual(Rules.decode("Hi! " + code + "\nbye"), r);
-  }
-  assert.equal(Rules.decode("KI1.abcd"), null); assert.equal(Rules.decode("hello"), null);
 });

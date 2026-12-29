@@ -26,8 +26,8 @@ Surfaces and sky: Poly Haven (CC0). 3D engine: three.js (MIT). Fonts: Lilita One
 
 ## Kaun Imposter?
 
-A second, separate app in `kaun/`: a 2D pass-the-phone word game. Hold the card to see your word; let go and it flips back. The imposter gets no word, only a hint. 3 to 20 players, 21 categories, 3,289 easy Indian words, timer, Troll Mode, Hindi or English screens, and group chat codes. It needs no permissions.
+A second, separate app in `kaun/`: a 2D pass-the-phone word game. Hold the card to see your word; let go and it flips back. The imposter gets no word, only a hint. 3 to 20 players, 21 categories, 3,289 easy Indian words, timer, Troll Mode, and Hindi or English screens. It is fully offline and needs no permissions.
 
 **Download:** [KaunImposter.apk](https://github.com/RAJMOHAN05/impostor-game/raw/main/download/KaunImposter.apk)
 
-Open `kaun/src/main/assets/index.html` in a browser to try it. Build it with `./gradlew :kaun:assembleRelease`. Icons: Material Icons (Apache 2.0). Fonts: Anton, Roboto and a widened Delius Swash Caps (see `fonts` and `kaun/tools/make_font.py`).
+Open `kaun/src/main/assets/index.html` in a browser to try it. Build it with `./gradlew :kaun:assembleRelease`. Icons: Material Icons (Apache 2.0). Fonts: Anton and Roboto (see `fonts`).
