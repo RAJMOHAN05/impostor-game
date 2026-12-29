@@ -56,6 +56,8 @@ def click(b):
 SECRET = r"you are the imposter"
 print(adb("install", "-r", sys.argv[1]).decode())
 adb("logcat", "-c")
+# The emulator's own launcher can be slow and cover the game with a message. Crashes of the game are read from the log below.
+adb("shell", "settings", "put", "global", "hide_error_dialogs", "1")
 adb("shell", "am", "start", "-W", "-n", f"{APP}/.MainActivity")
 find("game mode")
 shot("1-home")
