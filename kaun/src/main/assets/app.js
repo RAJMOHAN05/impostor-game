@@ -215,7 +215,7 @@ function openCards(r, order = r.names.map((_, i) => i)) {
     const i = order[at], last = at === order.length - 1, [c, c2] = COLORS[i % COLORS.length], name = esc(r.names[i]);
     const imp = r.imps.includes(i);
     stage.className = "stage" + (slide ? " in" : "");
-    stage.innerHTML = `<div class="mover" style="--c:${c};--c2:${c2}"><div class="turn wob" role="button" aria-label="${t("hold")}">
+    stage.innerHTML = `<div class="mover" style="--c:${c};--c2:${c2}"><div class="turn wob">
       <div class="face front"><div class="who hand"><span>${name}</span></div><p>${t("dont")}</p><div class="finger">${FINGER}</div><strong>${t("hold")}</strong></div>
       <div class="face back"></div></div></div>`;
     const card = $(".turn", stage), back = $(".back", stage);

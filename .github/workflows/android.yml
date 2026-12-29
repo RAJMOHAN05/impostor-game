@@ -102,6 +102,17 @@ jobs:
           ram-size: 4096M
           cores: 4
           script: python3 tests/kaun_phone_test.py kaun.apk
+      - name: Small screenshots in the log
+        if: always()
+        run: |
+          pip install -q pillow
+          python3 - <<'PY'
+          import base64, glob, io
+          from PIL import Image
+          for f in sorted(glob.glob("screens/*.png")):
+              im = Image.open(f).convert("RGB"); im.thumbnail((360, 800)); b = io.BytesIO(); im.save(b, "JPEG", quality=55)
+              print("SHOT", f, base64.b64encode(b.getvalue()).decode())
+          PY
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "kaun-screens-${{ matrix.api }}", path: screens }
