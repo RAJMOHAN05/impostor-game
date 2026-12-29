@@ -100,6 +100,17 @@ find(re.escape(next(iter(words))))
 shot("5-answer")
 click(find("^new game$"))
 find("players player 1")
+for _ in range(3):
+    adb("shell", "input", "swipe", "300", "900", "300", "300", "300")
+time.sleep(1.5)
+shot("6-credit")
+click(find("@rajmohan_ev07"))
+time.sleep(3)
+shot("7-instagram")
+opened = [l for l in adb("logcat", "-d").decode(errors="replace").splitlines() if "START u0" in l and "act=android.intent.action.VIEW" in l and "instagram.com" in l]
+print("The badge opened:", opened, flush=True)
+if not opened:
+    fail("The Instagram badge opened nothing")
 adb("shell", "input", "keyevent", "4")
 time.sleep(2)
 crash = [l for l in adb("logcat", "-d").decode(errors="replace").splitlines() if "FATAL EXCEPTION" in l or ("chromium" in l and "Uncaught" in l)]

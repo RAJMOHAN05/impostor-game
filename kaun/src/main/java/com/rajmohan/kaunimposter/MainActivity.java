@@ -1,6 +1,8 @@
 package com.rajmohan.kaunimposter;
 
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
+import android.content.Intent;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
@@ -8,6 +10,7 @@ import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowManager;
 import android.webkit.RenderProcessGoneDetail;
+import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -41,6 +44,15 @@ public class MainActivity extends Activity {
             public void onPageFinished(WebView view, String url) {
                 ready = true;
                 sendInsets();
+            }
+
+            // The Instagram badge opens outside the game.
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                if (!"https".equals(request.getUrl().getScheme())) return false;
+                Intent open = new Intent(Intent.ACTION_VIEW, request.getUrl());
+                if (!opens(new Intent(open).setPackage("com.instagram.android"))) opens(open);
+                return true;
             }
 
             // Android may stop the page to free memory. Load it again instead of crashing.
@@ -87,6 +99,16 @@ public class MainActivity extends Activity {
             if (r - l != or - ol) sendInsets();
         });
         web.loadUrl("file:///android_asset/index.html");
+    }
+
+    /** False when the phone has no app for it. */
+    private boolean opens(Intent intent) {
+        try {
+            startActivity(intent);
+            return true;
+        } catch (ActivityNotFoundException e) {
+            return false;
+        }
     }
 
     private boolean isTyping() {
