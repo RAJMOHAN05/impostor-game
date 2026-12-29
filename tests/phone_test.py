@@ -12,7 +12,7 @@ last_tap = None
 
 
 def adb(*args, **kw):
-    return subprocess.run(["adb", *args], capture_output=True, timeout=120, **kw).stdout
+    return subprocess.run(["adb", *args], capture_output=True, timeout=300, **kw).stdout
 
 
 def nodes():

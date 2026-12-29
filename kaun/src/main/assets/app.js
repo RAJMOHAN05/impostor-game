@@ -1,0 +1,251 @@
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const PATHS = {
+  help: "M11 18h2v-2h-2v2zm1-16C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm0-14c-2.21 0-4 1.79-4 4h2c0-1.1.9-2 2-2s2 .9 2 2c0 2-3 1.75-3 5h2c0-2.25 3-2.5 3-5 0-2.21-1.79-4-4-4z",
+  gear: "M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z",
+  edit: "M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04a.996.996 0 0 0 0-1.41l-2.34-2.34a.996.996 0 0 0-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z",
+  right: "M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z",
+  play: "M8 5v14l11-7z",
+  close: "M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z",
+  add: "M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z",
+  skip: "m6 18 8.5-6L6 6v12zM16 6v12h2V6h-2z",
+};
+const icon = (n, s) => `<svg viewBox="0 0 24 24" width="${s}" height="${s}"><path d="${PATHS[n]}"/></svg>`;
+const FINGER = `<svg viewBox="0 0 70 56" width="70" height="56" style="fill:none" stroke="#1d1a00" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4.500 27A17.500 17.500 0 1 1 34 11.500M10.500 25A11 11 0 1 1 29.500 14.500"/><path d="M37 46 19.500 25.500c-3-3.600 1.900-8 5.100-4.600L37 33.500l-3.500-8.500c-1.700-4.400 4.300-6.400 6.200-2.300l1.300 2.600c-.6-4.300 5-5.300 6.700-1.500l1 2.200c0-3.700 4.900-4.200 6.500-.9l8.200 12c4 6.700 2.300 11-1.900 16.500H25c-5.200 0-5.700-6.800-.4-7.300z"/></svg>`;
+const MASK = `<svg class="o" viewBox="0 0 47 86" preserveAspectRatio="none"><path fill-rule="evenodd" d="M23.500 0C38 0 47 10 47 25v36c0 15-9 25-23.500 25S0 76 0 61V25C0 10 9 0 23.500 0zM6 30l14 9c-1 8-12 8-14-1zM41 30l-14 9c1 8 12 8 14-1z"/></svg>`;
+const LOGO = `<span class="logo" aria-label="Kaun Imposter?"><b>KAUN</b><i>IMP${MASK}STER?</i></span>`;
+const COLORS = [["#ffe63b", "#f4e99e"], ["#00ffff", "#86f5f7"], ["#9a2eff", "#c79af5"], ["#ff4fb9", "#f5b2d6"], ["#7dff3b", "#bdf69a"], ["#ff9a2e", "#f8c795"], ["#ff4b4b", "#f6a3a3"], ["#3b8bff", "#9ec3f6"], ["#2effa4", "#97f5cb"]];
+
+/* Saved on this phone */
+const DEFAULTS = { names: [], cats: ["everyday", "people", "food"], count: 1, timer: false, minutes: 3, hint: true, troll: false, gift: false, lang: 0, mem: { games: 0, streak: {}, used: [] } };
+let S = { ...DEFAULTS };
+try { S = { ...S, ...JSON.parse(localStorage.kaun || "{}") }; } catch { /* first start */ }
+if (S.names.length < 3) S.names = [1, 2, 3].map(n => "Player " + n);
+const save = () => { localStorage.kaun = JSON.stringify(S); };
+const t = (k, ...a) => { const v = TEXT[k][S.lang]; return typeof v === "function" ? v(...a) : v; };
+const catName = c => c[2 + S.lang];
+
+/* The layout is 480 units wide. Short, wide screens get more units so everything fits. */
+const wide = Math.max(480, Math.ceil(890 * screen.width / screen.height));
+$("#vp").content = `width=${wide},user-scalable=no`;
+window.setInsets = (top, bottom, width) => {
+  const k = innerWidth / width;
+  document.documentElement.style.setProperty("--t", top * k + "px");
+  document.documentElement.style.setProperty("--b", bottom * k + "px");
+};
+
+let toastTimer;
+function toast(text) {
+  $("#toast").textContent = text; $("#toast").classList.add("on");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => $("#toast").classList.remove("on"), 2200);
+}
+
+/* Home */
+const head = (e, k) => `<div class="head"><span class="e">${e}</span>${t(k)}</div>`;
+const arrow = `<span class="arrow">${icon("right", 30)}</span>`;
+function drawHome() {
+  document.documentElement.lang = S.lang ? "hi" : "en";
+  S.count = Math.min(S.count, Rules.maxImposters(S.names.length));
+  const chips = S.cats.length === CATS.length ? `<span class="chip">${t("allCats")}</span>`
+    : CATS.filter(c => S.cats.includes(c[0])).map(c => `<span class="chip"><span class="e">${c[1]}</span>${esc(catName(c))}</span>`).join("");
+  $("#home").innerHTML = `<div class="col">
+    <div class="top"><button class="icon tap" style="left:15px" data-do="help" aria-label="${t("help")}">${icon("help", 38)}</button>${LOGO}
+      <button class="icon tap" style="right:18px" data-do="settings" aria-label="${t("settings")}">${icon("gear", 38)}</button></div>
+    <button class="card tap" style="padding-top:21px;padding-bottom:25px" data-do="players">${head("✋", "players")}
+      <div class="chips" style="margin-top:14px">${S.names.map(n => `<span class="chip">${icon("edit", 17)}${esc(n)}</span>`).join("")}</div>${arrow}</button>
+    <button class="card tap" style="padding-top:21px;padding-bottom:26px" data-do="cats">${head("🐔", "categories")}<div class="chips" style="margin-top:14px">${chips}</div>${arrow}</button>
+    <button class="card tap" style="padding-top:20px;height:98px" data-do="count">${head("🥷", "imposters")}<div class="sub" style="margin-top:14px">${t("nImp", S.count)}</div>${arrow}</button>
+    <div class="card tap ${S.timer ? "on" : ""}" style="padding-top:20px;height:98px" data-do="time" role="button">${head("⏰", "time")}<div class="sub" style="margin-top:14px">${S.timer ? t("mins", S.minutes) : t("off")}</div><button class="switch" data-do="timer" role="switch" aria-checked="${S.timer}" aria-label="${t("time")}"></button></div>
+    <button class="card tap ${S.hint ? "on" : ""}" style="padding-top:20px;padding-bottom:17px;min-height:119px" data-do="hint" role="switch" aria-checked="${S.hint}">${head("💡", "hint")}<div class="sub" style="margin-top:14px;line-height:20.5px;width:330px">${t("hintSub")}</div><span class="switch"></span></button>
+    ${S.gift ? `<button class="card tap ${S.troll ? "on" : ""}" style="padding-top:20px;padding-bottom:17px;min-height:98px" data-do="troll" role="switch" aria-checked="${S.troll}">${head("😈", "troll")}<div class="sub" style="margin-top:14px;width:330px">${t("trollSub")}</div><span class="switch"></span></button>`
+      : `<button class="card gift tap" data-do="gift" style="padding-top:20px">${head("🎁", "gift")}<div class="sub" style="margin-top:9px">${t("giftSub")}</div>${arrow}</button>`}
+    <div class="maker"><small>Created by</small><b>Raj Mohan</b><a class="insta tap" href="https://www.instagram.com/rajmohan_ev07/"><svg viewBox="0 0 24 24" width="25" height="25" fill="none" stroke="#fff" stroke-width="2.1" aria-label="Instagram"><rect x="3" y="3" width="18" height="18" rx="5.4"/><circle cx="12" cy="12" r="4.2"/><circle cx="17" cy="7" r="1.3" style="fill:#fff;stroke:none"/></svg>@rajmohan_ev07</a></div>
+  </div>
+  <div class="bar"><div class="col"><button class="start tap" data-do="start">${icon("play", 34)}${t("start")}</button></div></div>`;
+}
+
+/* Sheets and questions. The phone's back button closes the top one. */
+const layers = [];
+function layer(html, onClick) {
+  const el = document.createElement("div");
+  el.className = "layer"; el.innerHTML = `<div class="shade"></div>${html}`;
+  const me = { el, close() {
+    const i = layers.indexOf(me); if (i < 0) return;
+    layers.splice(i, 1); el.classList.add("out"); el.style.pointerEvents = "none";
+    setTimeout(() => el.remove(), $(".ask", el) ? 0 : 210);
+  } };
+  el.addEventListener("click", e => {
+    if (e.target.classList.contains("shade")) return me.close();
+    const b = e.target.closest("[data-do]"); if (b) onClick(b.dataset.do, b, me);
+  });
+  $("#layers").append(el); layers.push(me); return me;
+}
+const sheet = (body, onClick, cls = "") => layer(`<div class="sheet ${cls}" role="dialog">${body}</div>`, onClick);
+const ask = (title, text, yes) => layer(`<div class="ask" role="alertdialog"><h3>${t(title)}</h3><p>${t(text)}</p><div><button class="tap" data-do="no">${t("cancel")}</button><button class="tap" data-do="yes">${t("yes")}</button></div></div>`,
+  (d, b, l) => { l.close(); if (d === "yes") yes(); });
+const okButton = (k = "confirm") => `<button class="dark tap" data-do="ok">${t(k)}</button>`;
+
+function catsSheet() {
+  let pick = [...S.cats];
+  const rows = () => CATS.map(c => {
+    const on = pick.includes(c[0]);
+    return `<button class="row tap ${on ? "on" : ""}" data-do="cat" data-v="${c[0]}"><span class="e">${c[1]}</span>${esc(catName(c))}<span class="end">${on ? "✓" : ""}</span></button>`;
+  }).join("");
+  const l = sheet(`<h2>${t("pickCats")}</h2><p class="small">${t("pickCatsSub")}</p><div class="scroll fades" id="rows">${rows()}</div>${okButton()}`, (d, b) => {
+    if (d === "ok") { if (!pick.length) return toast(t("min1")); S.cats = pick; save(); drawHome(); return l.close(); }
+    const v = b.dataset.v;
+    pick = pick.includes(v) ? pick.filter(x => x !== v) : [...pick, v];
+    $("#rows", l.el).innerHTML = rows();
+  }, "tall");
+}
+
+function playersSheet() {
+  let names = [...S.names];
+  const rows = () => names.map((n, i) => `<div class="name"><label>${icon("edit", 21)}<input maxlength="14" value="${esc(n)}" data-i="${i}" aria-label="${t("player")} ${i + 1}"></label><button class="tap" data-do="del" data-v="${i}" aria-label="Remove ${esc(n)}">${icon("close", 26)}</button></div>`).join("");
+  const redraw = () => { $(".names", l.el).innerHTML = rows(); };
+  const add = () => {
+    const box = $(".add input", l.el); let n = box.value.trim();
+    if (names.length >= 20) return toast(t("max20"));
+    if (!n) { let k = names.length + 1; while (names.includes("Player " + k)) k++; n = "Player " + k; }
+    names.push(n); box.value = ""; redraw(); $(".names", l.el).scrollTop = 1e6;
+  };
+  const l = sheet(`<h2>${t("editPlayers")}</h2><p class="small" style="font-weight:700;color:#777">${t("range")}</p><p class="small" style="margin-top:8px">${t("tapName")}</p>
+    <div class="names scroll">${rows()}</div><div class="add"><input maxlength="14" placeholder="${t("addName")}" enterkeyhint="done"><button class="tap" data-do="add" aria-label="${t("addName")}">${icon("add", 25)}</button></div>${okButton()}`, (d, b) => {
+    if (d === "add") add();
+    if (d === "del") { if (names.length <= 3) return toast(t("min3")); names.splice(+b.dataset.v, 1); redraw(); }
+    if (d === "ok") {
+      if ($(".add input", l.el).value.trim()) { const before = names.length; add(); if (names.length === before) return; }
+      const clean = names.map((n, i) => n.trim() || "Player " + (i + 1));
+      if (new Set(clean.map(n => n.toLowerCase())).size < clean.length) return toast(t("sameName"));
+      S.names = clean; save(); drawHome(); l.close();
+    }
+  });
+  l.el.addEventListener("input", e => { if (e.target.dataset.i) names[e.target.dataset.i] = e.target.value; });
+  l.el.addEventListener("keydown", e => { if (e.key === "Enter") { if (e.target.dataset.i) e.target.blur(); else add(); } });
+}
+
+function choiceSheet(title, sub, values, label, now, done) {
+  let v = now;
+  const rows = () => values.map(x => `<button class="row plain tap ${x === v ? "on" : ""}" data-do="v" data-v="${x}">${label(x)}<span class="end">${x === v ? "✓" : ""}</span></button>`).join("");
+  const l = sheet(`<h2>${title}</h2><p class="small">${sub}</p><div class="scroll" id="rows" style="margin:22px 0 7px">${rows()}</div>${okButton()}`, (d, b) => {
+    if (d === "ok") { done(v); save(); drawHome(); return l.close(); }
+    v = +b.dataset.v; $("#rows", l.el).innerHTML = rows();
+  });
+}
+function settingsSheet() {
+  const l = sheet(`<h2>${t("settings")}</h2><p class="small">${t("language")}</p><div style="margin-top:14px">${["English", "हिन्दी"].map((n, i) => `<button class="row plain tap ${S.lang === i ? "on" : ""}" data-do="lang" data-v="${i}">${n}<span class="end">${S.lang === i ? "✓" : ""}</span></button>`).join("")}</div>${okButton("close")}<p class="note">${t("offline")}<br>Kaun Imposter? 1.1</p>`, (d, b) => {
+    l.close(); if (d === "lang") { S.lang = +b.dataset.v; save(); drawHome(); }
+  });
+}
+const ACTIONS = {
+  help: () => sheet(`<h2>${t("help")}</h2><ul class="steps scroll">${t("helpSteps").map(s => { const [e, x] = s.split("|"); return `<li><span>${e}</span>${x}</li>`; }).join("")}</ul>${okButton("gotIt")}`, (d, b, l) => l.close()),
+  settings: settingsSheet, players: playersSheet, cats: catsSheet,
+  count: () => { const m = Rules.maxImposters(S.names.length); choiceSheet(t("pickImp"), t("pickImpSub", Rules.rangeText(S.names.length), m), [1, 2, 3].slice(0, m), x => t("nImp", x), S.count, v => { S.count = v; }); },
+  time: () => (S.timer ? choiceSheet(t("pickTime"), t("pickTimeSub"), [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], x => t("mins", x), S.minutes, v => { S.minutes = v; }) : flick("timer")),
+  timer: () => flick("timer"), hint: () => flick("hint"), troll: () => flick("troll"),
+  gift: () => { S.gift = true; save(); drawHome(); sheet(`<div class="big">😈</div><h2 style="margin-top:14px">${t("giftT")}</h2><p class="small" style="margin-bottom:26px">${t("giftB")}</p>${okButton("turnOn")}`, (d, b, l) => { l.close(); S.troll = true; save(); drawHome(); }); },
+  start: () => { const r = Rules.round({ names: S.names, count: S.count, cats: S.cats, hint: S.hint, troll: S.gift && S.troll }, WORDS, S.mem); r.minutes = S.timer ? S.minutes : 0; save(); openCards(r); },
+};
+function flick(k) {
+  S[k] = !S[k]; save();
+  const card = $(`#home .card[data-do="${k === "timer" ? "time" : k}"]`);
+  card.classList.toggle("on", S[k]); // lets the switch slide
+  ($("[role=switch]", card) || card).setAttribute("aria-checked", S[k]);
+  if (k === "timer") $(".sub", card).textContent = S.timer ? t("mins", S.minutes) : t("off");
+}
+$("#home").addEventListener("click", e => { const b = e.target.closest("[data-do]"); if (b) ACTIONS[b.dataset.do](b); });
+
+/* Game */
+let ticking;
+const game = $("#game");
+function openGame(html, low) {
+  clearInterval(ticking);
+  $("#home").hidden = true; game.hidden = false; game.scrollTop = 0; game.onclick = null;
+  game.innerHTML = `<div class="col">${html}<div class="badge ${low ? "low" : ""}">${LOGO}</div><button class="x tap" id="quit" aria-label="${t("quitQ")}">${icon("close", 38)}</button></div>`;
+  $("#quit").onclick = quit;
+}
+// Coming back keeps the place where the home screen was scrolled to.
+let homeTop = 0;
+$("#home").addEventListener("scroll", () => { if (!$("#home").hidden) homeTop = $("#home").scrollTop; });
+function goHome() { const y = homeTop; clearInterval(ticking); game.hidden = true; game.innerHTML = ""; $("#home").hidden = false; $("#home").scrollTop = y; }
+function quit() { ask("quitQ", "quitSub", goHome); }
+
+function fit(el, max) { let s = parseFloat(getComputedStyle(el).fontSize); while (el.offsetWidth > max && s > 16) el.style.fontSize = --s + "px"; }
+
+function openCards(r) {
+  openGame(`<div class="stage"></div>`);
+  const stage = $(".stage");
+  let at = 0;
+  const show = old => {
+    const last = at === r.names.length - 1, [c, c2] = COLORS[at % COLORS.length], name = esc(r.names[at]);
+    const imp = r.imps.includes(at), hint = r.hints[at];
+    // .hold never moves, so the next player can press it at once, even while the card is still sliding in.
+    stage.innerHTML = `<div class="hold"><div class="turn ${old ? "enter" : ""}" style="--c:${c};--c2:${c2}">
+      <div class="face front"><div class="who"><span>${name}</span></div><p>${t("dont")}</p><div class="finger">${FINGER}</div><strong>${t("hold")}</strong></div>
+      <div class="face back"></div></div></div>`;
+    if (old) { stage.prepend(old); setTimeout(() => old.remove(), 170); }
+    const hold = $(".hold", stage), card = $(".turn:not(.leave)", hold), back = $(".back", card);
+    fit($(".front .who span", card), 318);
+    let finger = null, button = null;
+    const hide = e => {
+      if (finger === null || (e && e.pointerId !== undefined && e.pointerId !== finger)) return;
+      finger = null; card.classList.remove("show");
+      setTimeout(() => { if (finger === null) back.innerHTML = ""; }, 200);
+    };
+    const next = () => {
+      if (finger !== null) return;
+      button.remove(); back.innerHTML = "";
+      if (last) return openTalk(r);
+      card.classList.remove("enter"); card.classList.add("leave");
+      at++; show(card);
+    };
+    hold.addEventListener("pointerdown", e => {
+      if (finger !== null) return;
+      finger = e.pointerId; try { hold.setPointerCapture(finger); } catch { /* pointer already gone */ }
+      back.innerHTML = `<div class="who"><span>${name}</span></div>` + (imp ? `<div class="word imp">${t("you")}${hint ? `<small>${t("hintIs")}${esc(hint)}</small>` : ""}</div>` : `<div class="word">${esc(r.word)}</div>`);
+      fit($(".who span", back), 340);
+      card.classList.remove("enter"); void card.offsetWidth; card.classList.add("show");
+      if (button) return;
+      button = document.createElement("button");
+      button.className = "next shake"; button.innerHTML = icon("skip", 25) + t(last ? "start" : "next");
+      button.onclick = next;
+      stage.append(button);
+    });
+    // Lifting the finger, or leaving the app, always turns the card back.
+    ["pointerup", "pointercancel", "lostpointercapture"].forEach(n => hold.addEventListener(n, hide));
+    stage.hideCard = hide;
+  };
+  show(null);
+}
+const hideNow = () => { const s = $(".stage"); if (s && s.hideCard) s.hideCard(); };
+document.addEventListener("visibilitychange", hideNow);
+addEventListener("blur", hideNow);
+addEventListener("contextmenu", e => { if (!e.target.closest("input,textarea")) e.preventDefault(); });
+
+function openTalk(r) {
+  openGame(`<div class="talk"><h1>${t("started")}</h1><p class="first">${t("firstUp", esc(r.names[r.first]))}</p>${r.minutes ? `<div class="clock"></div>` : ""}
+    <button class="white tap" id="reveal">${t("reveal")}</button><button class="under tap" id="again">${t("newGame")}</button></div>`, true);
+  $("#reveal").onclick = () => ask("revealQ", "revealSub", () => openAnswer(r));
+  $("#again").onclick = goHome;
+  if (r.minutes) {
+    const end = Date.now() + r.minutes * 60000, clock = $(".clock");
+    const tick = () => {
+      const s = Math.max(0, Math.ceil((end - Date.now()) / 1000));
+      clock.textContent = s ? `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}` : t("timeUp");
+      if (!s) { clock.classList.add("done"); clearInterval(ticking); }
+    };
+    tick(); ticking = setInterval(tick, 250);
+  }
+}
+function openAnswer(r) {
+  openGame(`<div class="talk" style="padding-top:calc(var(--t) + 128px)"><div class="label">${t("imposters")}:</div><div class="imps">${r.everyone ? t("everyone") : r.imps.map(i => esc(r.names[i])).join("<br>")}</div><div class="line"></div>
+    ${r.everyone ? `<div class="big">😈</div>` : `<div class="label">${t("word")}:</div><div class="answer">${esc(r.word)}</div>`}<button class="new tap" id="again">${t("newGame")}</button></div>`, true);
+  $("#again").onclick = goHome;
+}
+/* Android's back button: "close" leaves the app */
+window.onPhoneBack = () => {
+  if (layers.length) { layers[layers.length - 1].close(); return "stay"; }
+  if (!game.hidden) { quit(); return "stay"; }
+  return "close";
+};
+drawHome();

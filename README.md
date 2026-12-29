@@ -23,3 +23,11 @@ Open `app/src/main/assets/index.html` in a browser to try it without Android. Ru
 `download/Impostor.apk` is the signed app. Its signing key is not in this repository. Updates must be signed with the same key, and `versionCode` and `versionName` in `app/build.gradle` must go up.
 
 Surfaces and sky: Poly Haven (CC0). 3D engine: three.js (MIT). Fonts: Lilita One and Nunito, SIL Open Font License (see `app/src/main/assets/fonts`).
+
+## Kaun Imposter?
+
+A second, separate app in `kaun/`: a 2D pass-the-phone word game. Hold the card to see your word; let go and it flips back. The imposter gets no word, only a hint. 3 to 20 players, 21 categories, 3,289 easy Indian words, timer, Troll Mode, and Hindi or English screens. It is fully offline and needs no permissions.
+
+**Download:** [KaunImposter.apk](https://github.com/RAJMOHAN05/impostor-game/raw/main/download/KaunImposter.apk)
+
+Open `kaun/src/main/assets/index.html` in a browser to try it. Build it with `./gradlew :kaun:assembleRelease`. Icons: Material Icons (Apache 2.0). Fonts: Anton and Roboto (see `fonts`).
