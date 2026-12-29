@@ -69,6 +69,7 @@ function drawHome() {
     <div class="support"><span>❤️</span> ${t("support")}</div>
     <button class="yellow tap" data-do="share">${icon("share", 22)}${t("share")}</button>
     <button class="yellow tap" data-do="review">${icon("star", 23)}${t("review")}</button>
+    <div class="maker">Created by <b>Raj Mohan</b><br>Instagram: @rajmohan_ev07</div>
   </div>
   <div class="bar"><div class="col"><button class="start tap" data-do="start">${icon("play", 34)}${t("start")}</button></div></div>`;
 }

@@ -162,3 +162,5 @@ main::-webkit-scrollbar,.scroll::-webkit-scrollbar{display:none}
 .next>:first-child{margin-right:11px}
 .row>.end{margin-left:auto}
 .talk .label{margin:25px 0 10px}
+.maker{margin-top:26px;text-align:center;font-size:16px;line-height:25px;color:#616161}
+.maker b{color:#212121}
