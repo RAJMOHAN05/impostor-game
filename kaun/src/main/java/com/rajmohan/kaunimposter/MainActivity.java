@@ -1,14 +1,12 @@
 package com.rajmohan.kaunimposter;
 
 import android.app.Activity;
-import android.content.Intent;
 import android.graphics.Color;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowManager;
-import android.webkit.JavascriptInterface;
 import android.webkit.RenderProcessGoneDetail;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -38,7 +36,6 @@ public class MainActivity extends Activity {
         s.setUseWideViewPort(true); // the page sets its own layout width
         s.setLoadWithOverviewMode(true);
         s.setTextZoom(100);
-        web.addJavascriptInterface(new Phone(), "Phone");
         web.setWebViewClient(new WebViewClient() {
             @Override
             public void onPageFinished(WebView view, String url) {
@@ -99,14 +96,6 @@ public class MainActivity extends Activity {
     private void sendInsets() {
         if (ready && web.getWidth() > 0) {
             web.evaluateJavascript("setInsets(" + top + "," + bottom + "," + web.getWidth() + ")", null);
-        }
-    }
-
-    private class Phone {
-        @JavascriptInterface
-        public void share(String text) {
-            Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, text);
-            runOnUiThread(() -> startActivity(Intent.createChooser(send, null)));
         }
     }
 

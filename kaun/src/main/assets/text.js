@@ -6,7 +6,6 @@ const TEXT = {
   hint: ["Imposter hint", "इम्पोस्टर हिंट"], hintSub: ["Give imposters a hint about the word to help them blend in better.", "इम्पोस्टर को शब्द का एक हिंट दें, ताकि वह आसानी से छिप सके।"],
   gift: ["Claim your free gift", "अपना फ्री गिफ्ट लें"], giftSub: ["We have a free gift for you!<br>Like the app? Rate us!<br>We'd be forever grateful 💖", "आपके लिए एक फ्री गिफ्ट है!<br>ऐप पसंद आया? रेटिंग दें!<br>हम हमेशा आभारी रहेंगे 💖"],
   troll: ["Troll mode", "ट्रोल मोड"], trollSub: ["Sometimes everybody is the imposter!", "कभी-कभी सब इम्पोस्टर होते हैं!"],
-  support: ["Want to support us?", "हमारा साथ देंगे?"], share: ["Share with friends", "दोस्तों को भेजें"], review: ["Write a review", "रिव्यू लिखें"],
   start: ["Start game", "गेम शुरू करें"], confirm: ["Confirm", "ठीक है"],
   pickCats: ["Select categories", "कैटेगरी चुनें"], pickCatsSub: ["Choose one or more categories for the game.", "एक या ज़्यादा कैटेगरी चुनें।"],
   editPlayers: ["Edit players", "खिलाड़ी बदलें"], range: ["3-20 players", "3-20 खिलाड़ी"], tapName: ["Tap a name to edit", "नाम बदलने के लिए उस पर दबाएँ"], addName: ["Add player name", "खिलाड़ी का नाम"],
@@ -25,8 +24,6 @@ const TEXT = {
   gotIt: ["Got it", "समझ गया"], settings: ["Settings", "सेटिंग्स"], language: ["Language", "भाषा"], close: ["Close", "बंद करें"],
   offline: ["Words and names stay on this phone. No ads.", "शब्द और नाम इसी फ़ोन में रहते हैं। कोई विज्ञापन नहीं।"],
   giftT: ["Your gift is here!", "आपका गिफ्ट आ गया!"], giftB: ["Troll Mode is now open. Once in a while, every player becomes the imposter and gets a different hint.", "ट्रोल मोड खुल गया। कभी-कभी हर खिलाड़ी इम्पोस्टर बनेगा और सबको अलग हिंट मिलेगा।"], turnOn: ["Turn on", "चालू करें"],
-  noStore: ["Reviews will open when the app is on the Play Store.", "ऐप Play Store पर आने के बाद रिव्यू खुलेगा।"],
-  shareMsg: ["Let's play Kaun Imposter? One of us gets no word. Can you find the imposter?", "चलो Kaun Imposter? खेलते हैं। हम में से एक को शब्द नहीं मिलेगा। इम्पोस्टर को पकड़ सकते हो?"],
   min3: ["You need at least 3 players.", "कम से कम 3 खिलाड़ी चाहिए।"], max20: ["You can add up to 20 players.", "20 से ज़्यादा खिलाड़ी नहीं हो सकते।"], sameName: ["Two players have the same name.", "दो खिलाड़ियों का नाम एक जैसा है।"], min1: ["Choose at least one category.", "कम से कम एक कैटेगरी चुनें।"],
 };
 const CATS = [
