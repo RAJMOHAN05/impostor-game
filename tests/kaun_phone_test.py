@@ -53,6 +53,20 @@ def click(b):
     time.sleep(1.5)
 
 
+def see(r, g, b):
+    """The place on the screen that has this color. Old WebViews report wrong places for text after scrolling."""
+    raw = adb("exec-out", "screencap")
+    w, h = int.from_bytes(raw[:4], "little"), int.from_bytes(raw[4:8], "little")
+    px = raw[len(raw) - w * h * 4:]
+    hits = [(i // 4 % w, i // 4 // w) for i in range(0, len(px), 4)
+            if abs(px[i] - r) < 8 and abs(px[i + 1] - g) < 8 and abs(px[i + 2] - b) < 8]
+    if len(hits) < 50:
+        fail(f"The color {r},{g},{b} is not on the screen")
+    x, y = (sorted(v)[len(v) // 2] for v in zip(*hits))
+    print("Seen at", x, y, flush=True)
+    return [x, y, x, y]
+
+
 SECRET = r"you are the imposter"
 print(adb("install", "-r", sys.argv[1]).decode())
 adb("logcat", "-c")
@@ -104,7 +118,8 @@ for _ in range(3):
     adb("shell", "input", "swipe", "300", "900", "300", "300", "300")
 time.sleep(1.5)
 shot("6-credit")
-click(find("@rajmohan_ev07"))
+print("The screen reader puts the badge at", find("@rajmohan_ev07"), flush=True)
+click(see(225, 48, 108))  # the pink middle of the badge
 time.sleep(3)
 shot("7-instagram")
 opened = [l for l in adb("logcat", "-d").decode(errors="replace").splitlines() if "START u0" in l and "act=android.intent.action.VIEW" in l and "instagram.com" in l]
