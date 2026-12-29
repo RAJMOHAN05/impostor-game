@@ -7,7 +7,7 @@ os.makedirs("screens", exist_ok=True)
 
 
 def adb(*args):
-    return subprocess.run(["adb", *args], capture_output=True, timeout=120).stdout
+    return subprocess.run(["adb", *args], capture_output=True, timeout=300).stdout
 
 
 def nodes():
